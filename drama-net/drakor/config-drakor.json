@@ -1,0 +1,67 @@
+{
+  "project_name": "DrakorID (drama-net)",
+  "technical_stack": {
+    "core": "HTML5, Tailwind CSS (via CDN)",
+    "typography": "Google Fonts (Outfit)",
+    "video_player": "ArtPlayer.js",
+    "video_engine": "HLS.js (for .m3u8 compatibility)"
+  },
+  "api_endpoints": {
+    "base_url": "https://dramabos.asia/api/dramaid/",
+    "endpoints": {
+      "home": "/home?page={page}",
+      "search": "/search?q={query}",
+      "detail": "/detail/{slug}",
+      "play": "/play/{slug}/{episode}"
+    }
+  },
+  "critical_configurations": {
+    "anti_blocking": {
+      "meta_tag": "<meta name=\"referrer\" content=\"no-referrer\">",
+      "reason": "Essential for bypassing 403 Forbidden and CORS errors from external video providers (berkasdrive, etc.)"
+    },
+    "video_resolver_logic": {
+      "provider": "berkasdrive.com",
+      "logic": "The API returns a landing page URL which must be resolved to get the direct file URL.",
+      "implementation_steps": [
+        "1. Detect 'berkasdrive.com' in the stream URL.",
+        "2. Extract the 'id' parameter from the URL.",
+        "3. (Crucial) Call 'https://turu.berkasdrive.com/?action=count-download&id={id}' with {credentials: 'omit'} to activate the link.",
+        "4. (Crucial) Call 'https://turu.berkasdrive.com/?action=file-url&id={id}' with {credentials: 'omit'} to fetch the direct .mp4/m3u8 URL.",
+        "5. Pass the resolved URL to ArtPlayer using the .switch() method for quality changes."
+      ]
+    },
+    "player_defaults": {
+      "theme": "#ec4899 (Pink-500)",
+      "volume": 0.8,
+      "autoplay": true,
+      "quality_preference": "720p (fallback to highest available)"
+    }
+  },
+  "ui_design_system": {
+    "theme_mode": "Premium Dark Mode",
+    "colors": {
+      "background": "slate-950 (#020617)",
+      "cards": "slate-900",
+      "borders": "slate-800/50",
+      "accent": "pink-500 (#ec4899)",
+      "text_primary": "slate-100",
+      "text_secondary": "slate-500"
+    },
+    "typography": {
+      "font_family": "'Outfit', sans-serif",
+      "weights": ["Light (300)", "Regular (400)", "Bold (700)", "Black (900)"]
+    },
+    "components": {
+      "navigation": "Sticky backdrop-blur-xl blurred navbar",
+      "cards": "Aspect-video (watch) or Aspect-2/3 (home/detail) with hover-up animation and drop shadow",
+      "buttons": "Rounded-2xl with shadow-pink-600/20 for primary actions"
+    }
+  },
+  "development_principles": [
+    "Always maintain the 'no-referrer' meta tag on every new page.",
+    "Never replace direct video links with landing page links; always use the resolver function.",
+    "Ensure all user interactions (quality switching, searching) provide clear visual feedback (loaders/notices).",
+    "Follow the premium 'wow' aesthetic: use gradients, backdrop-blurs, and smooth transitions."
+  ]
+}

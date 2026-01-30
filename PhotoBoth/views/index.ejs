@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photo Booth Online ✨</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=1">
+    <link rel="icon" type="image/png" href="/logo-photobooth.png?v=1">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'electric-purple': '#BC13FE',
+                        'cyber-lime': '#CCFF00', 
+                        'hot-pink': '#FF00CC',
+                        'background': '#F8F9FA'
+                    },
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'neon': '0 0 20px rgba(188, 19, 254, 0.5)',
+                        'neon-lime': '0 0 20px rgba(204, 255, 0, 0.5)',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            background-color: #F8F9FA;
+            overflow-x: hidden;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .monitor-frame {
+            position: relative;
+            background: #000;
+            border-radius: 40px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px -10px rgba(188, 19, 254, 0.3);
+            border: 4px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        /* Gallery Drawer Styles */
+        #galleryDrawer {
+            display: flex;
+            flex-direction: column;
+            max-height: 80vh; 
+            height: 100%; 
+        }
+
+        #galleryGrid {
+            display: grid !important; 
+            grid-template-columns: repeat(2, 1fr); /* 2 cols mobile */
+            grid-auto-rows: max-content; 
+            gap: 16px;
+            padding: 24px;
+            overflow-y: auto; 
+            flex: 1; 
+            align-content: start;
+        }
+
+        @media (min-width: 768px) {
+            #galleryGrid {
+                grid-template-columns: repeat(3, 1fr); /* 3 cols desktop */
+                gap: 24px;
+            }
+        }
+
+        /* Gallery Item */
+        .gallery-item {
+            position: relative;
+            width: 100%;
+            min-height: 150px; 
+            aspect-ratio: 3/4;
+            background-color: #f3f4f6; 
+        }
+
+        /* Hide scrollbar for gallery */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+    <!-- Hidden element to ensure Tailwind generates classes for JS -->
+    <div class="hidden aspect-[3/4] aspect-[4/3]"></div>
+</head>
+<body class="flex flex-col h-screen font-sans text-gray-800">
+
+    <!-- Main Content Area -->
+    <main class="flex-grow flex flex-col items-center justify-center p-4 relative z-10 w-full max-w-md mx-auto md:max-w-2xl lg:max-w-4xl">
+        
+        <!-- Header -->
+        <header class="w-full flex justify-between items-center mb-6">
+            <div class="flex items-center gap-2 cursor-pointer group" id="aboutTrigger">
+                <h1 class="text-2xl font-bold tracking-tight text-gray-900 group-hover:text-electric-purple transition-colors">
+                    Photo<span class="text-electric-purple group-hover:text-gray-900">Both</span>
+                </h1>
+            </div>
+            <button id="viewGalleryBtn" class="p-2 rounded-full hover:bg-white hover:shadow-md transition-all">
+                <span class="material-icons-round text-3xl text-gray-700">collections</span>
+            </button>
+        </header>
+
+        <!-- Camera View -->
+        <div id="cameraContainer" class="relative w-full aspect-[3/4] max-h-[70vh] monitor-frame group bg-black overflow-hidden transition-[aspect-ratio] duration-300">
+            <!-- Loading Indicator -->
+            <div id="cameraLoading" class="absolute inset-0 flex items-center justify-center text-white z-0">
+                <span class="animate-pulse">Accessing Camera...</span>
+            </div>
+            
+            <!-- Normal View Container -->
+            <div id="normalView" class="w-full h-full absolute inset-0 z-10 transition-opacity duration-300">
+                <!-- Video Element will be here by default -->
+            </div>
+
+            <!-- Collage View Container (Hidden by default) -->
+            <div id="collageView" class="w-full h-full absolute inset-0 z-10 grid grid-cols-2 grid-rows-2 gap-1 p-1 opacity-0 pointer-events-none transition-opacity duration-300">
+                <div id="slot-0" class="collage-slot relative bg-gray-900 overflow-hidden border border-gray-800"></div>
+                <div id="slot-1" class="collage-slot relative bg-gray-900 overflow-hidden border border-gray-800"></div>
+                <div id="slot-2" class="collage-slot relative bg-gray-900 overflow-hidden border border-gray-800"></div>
+                <div id="slot-3" class="collage-slot relative bg-gray-900 overflow-hidden border border-gray-800"></div>
+            </div>
+
+            <!-- Single Video Element (Moves between containers) -->
+            <video id="webcam" autoplay playsinline muted class="w-full h-full object-cover transform scale-x-[-1] absolute inset-0"></video>
+            
+            <canvas id="canvas" class="hidden"></canvas> <!-- Hidden canvas for processing -->
+
+            <!-- Countdown Overlay -->
+            <div id="countdown" class="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm z-30 hidden">
+                <span class="text-9xl font-bold text-cyber-lime animate-ping" id="countdownRequest">3</span>
+            </div>
+
+            <!-- Flash Effect -->
+            <div id="flash" class="absolute inset-0 bg-white opacity-0 pointer-events-none z-50"></div>
+        </div>
+
+    </main>
+
+    <!-- Floating Action Bar -->
+    <div class="fixed bottom-8 left-1/2 transform -translate-x-1/2 z-50 w-11/12 max-w-sm glass rounded-[40px] p-2 flex justify-between items-center shadow-2xl">
+        
+        <!-- Orientation Toggle (Portrait/Landscape) -->
+        <button id="orientationBtn" class="p-4 rounded-full hover:bg-gray-100 transition-colors group">
+             <span class="material-icons-round text-gray-500 group-hover:text-electric-purple transition-colors">aspect_ratio</span>
+        </button>
+
+        <!-- Main Snap Button -->
+        <button id="snapBtn" class="relative group">
+            <div class="absolute inset-0 bg-electric-purple rounded-full blur opacity-40 group-hover:opacity-60 transition-opacity"></div>
+            <div class="relative w-16 h-16 bg-white rounded-full border-4 border-gray-200 flex items-center justify-center shadow-lg group-active:scale-95 transition-transform">
+                <div class="w-12 h-12 bg-electric-purple rounded-full"></div>
+            </div>
+        </button>
+
+        <!-- Collage Mode -->
+        <button id="collageBtn" class="p-4 rounded-full hover:bg-gray-100 transition-colors group relative">
+             <span class="material-icons-round text-gray-500 group-hover:text-cyber-lime transition-colors">grid_view</span>
+             <span class="absolute top-2 right-2 w-2 h-2 bg-hot-pink rounded-full hidden" id="collageActiveIndicator"></span>
+        </button>
+    </div>
+
+    <!-- Gallery Overlay (Background Backdrop) -->
+    <div id="galleryOverlay" class="fixed inset-0 bg-black/50 z-30 hidden transition-opacity opacity-0 duration-300"></div>
+
+    <!-- Gallery Drawer (Hidden by default) -->
+    <div id="galleryDrawer" class="fixed inset-x-0 bottom-0 bg-white rounded-t-[40px] shadow-[0_-10px_40px_rgba(0,0,0,0.1)] transform translate-y-full transition-transform duration-500 z-40 h-[80vh] flex flex-col">
+        <div class="p-6 flex-none border-b border-gray-100 flex justify-between items-center bg-white sticky top-0 z-10">
+            <h2 class="text-2xl font-bold">Your Snaps 📸</h2>
+            <div class="flex gap-2">
+                <button id="resetGalleryBtn" class="px-4 py-2 bg-red-100 text-red-500 rounded-full hover:bg-red-200 transition-colors font-medium text-sm flex items-center gap-1" title="Delete All">
+                    <span class="material-icons-round text-sm">delete_sweep</span> 
+                    Reset
+                </button>
+                <button id="closeGalleryBtn" class="p-2 rounded-full hover:bg-gray-100 transition-colors">
+                    <span class="material-icons-round">keyboard_arrow_down</span>
+                </button>
+            </div>
+        </div>
+        <div id="galleryGrid">
+            <!-- Gallery items will be injected here -->
+        </div>
+    </div>
+
+    <!-- About Modal (Hidden by default) -->
+    <div id="aboutModal" class="fixed inset-0 z-[70] bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-6 transition-all duration-300">
+        <div class="bg-white/90 backdrop-blur-md rounded-[32px] p-8 max-w-sm w-full shadow-[0_20px_50px_rgba(188,19,254,0.3)] border border-white/50 animate-zoom-in relative">
+            <button id="closeAboutBtn" class="absolute top-4 right-4 p-2 rounded-full hover:bg-gray-100 transition-colors">
+                <span class="material-icons-round text-gray-400">close</span>
+            </button>
+            <div class="flex flex-col items-center text-center space-y-4">
+                <div class="w-16 h-16 bg-electric-purple/10 rounded-2xl flex items-center justify-center mb-2">
+                    <span class="material-icons-round text-4xl text-electric-purple">info</span>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900">About PhotoBoth</h2>
+                <div class="space-y-4 text-gray-600 leading-relaxed text-sm">
+                    <p>Ini adalah photobot online yang bisa kamu gunakan bersama teman maupun pasangan mu.</p>
+                    <p class="font-medium text-gray-800">Data bersifat local jadi aman.</p>
+                </div>
+                <div class="pt-6 w-full border-t border-gray-100 mt-2">
+                    <p class="text-xs text-gray-400 font-medium">Copyright RizaldyDev 2026</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Modal (Hidden by default) -->
+    <div id="imageModal" class="fixed inset-0 z-[60] bg-black/90 backdrop-blur-md hidden flex flex-col items-center justify-center p-4">
+        <div class="w-full max-w-4xl flex flex-col items-center animate-zoom-in">
+             <!-- Top Bar -->
+             <div class="w-full flex justify-between items-center mb-4 text-white">
+                <button id="closeModalBtn" class="flex items-center gap-2 px-4 py-2 bg-white/20 rounded-full hover:bg-white/30 transition-colors">
+                    <span class="material-icons-round">arrow_back</span>
+                    <span>Back</span>
+                </button>
+                <div class="flex gap-2">
+                    <a id="modalDownloadBtn" href="#" class="p-2 bg-white/20 rounded-full hover:bg-cyber-lime hover:text-black transition-colors">
+                        <span class="material-icons-round">download</span>
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Image Container -->
+            <div class="relative w-full max-h-[80vh] flex items-center justify-center rounded-3xl overflow-hidden shadow-2xl border border-white/20">
+                <img id="modalImage" src="" alt="Full size" class="max-w-full max-h-full object-contain">
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio Effects -->
+    <audio id="shutterSound" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3"></audio>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init();
+    </script>
+    <script src="/js/main.js"></script>
+</body>
+</html>

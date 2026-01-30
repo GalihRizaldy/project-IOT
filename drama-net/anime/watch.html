@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <title>Watch - AnimeID</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/artplayer/dist/artplayer.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #020617; /* slate-950 */
+        }
+
+        .artplayer-app {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #020617;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="border-b border-slate-800/50 bg-slate-950/80 backdrop-blur-xl sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex items-center justify-between gap-4">
+            <a href="index.html" class="flex items-center gap-2 group">
+                <div class="w-10 h-10 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-cyan-500/20 group-hover:rotate-6 transition-transform">
+                    <span class="material-icons text-white">play_arrow</span>
+                </div>
+                <span class="text-2xl font-extrabold tracking-tight text-white">Anime<span class="text-cyan-500">ID</span></span>
+            </a>
+            <div class="flex items-center gap-6">
+                <a href="index.html" class="text-slate-400 hover:text-white transition-colors text-sm font-medium">Home</a>
+                <a id="back-to-detail" href="javascript:history.back()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-full transition-all text-xs font-bold border border-slate-700 flex items-center gap-1 uppercase tracking-widest">
+                    <span class="material-icons text-sm">info</span> DETAIL
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8 max-w-6xl flex-grow">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            <!-- Player Area -->
+            <div class="lg:col-span-3 space-y-6">
+                <!-- Video Container -->
+                <div class="relative group">
+                    <div class="aspect-video bg-black rounded-3xl overflow-hidden shadow-2xl shadow-cyan-500/5 border border-slate-800 ring-1 ring-slate-700/30">
+                        <div id="artplayer" class="artplayer-app"></div>
+                        
+                        <!-- Loading State -->
+                        <div id="loading" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950 z-20 transition-opacity duration-500">
+                            <div class="relative w-20 h-20">
+                                <div class="absolute inset-0 rounded-full border-4 border-cyan-500/10"></div>
+                                <div class="absolute inset-0 rounded-full border-4 border-t-cyan-500 animate-spin"></div>
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <span class="material-icons text-cyan-500 animate-pulse">movie</span>
+                                </div>
+                            </div>
+                            <h3 class="mt-6 text-white font-bold tracking-wide uppercase">Menyiapkan Stream</h3>
+                        </div>
+
+                        <!-- Error State -->
+                        <div id="error" class="absolute inset-0 hidden flex flex-col items-center justify-center bg-slate-950/90 backdrop-blur-sm z-30 p-10 text-center">
+                            <span class="material-icons text-5xl text-rose-500 mb-6 font-black scale-125">cloud_off</span>
+                            <h2 class="text-2xl font-bold text-white mb-3 tracking-tighter">Gagal Memutar Video</h2>
+                            <p class="text-slate-400 text-sm max-w-sm mx-auto mb-8 leading-relaxed">Video tidak dapat dimuat. Hal ini bisa disebabkan oleh link yang kedaluwarsa atau masalah server.</p>
+                            <button onclick="location.reload()" class="px-10 py-3 bg-cyan-600 hover:bg-cyan-500 text-white rounded-2xl font-bold transition-all shadow-xl shadow-cyan-600/20 active:scale-95 uppercase tracking-widest">
+                                Coba Lagi
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Title & Navigation -->
+                <div class="p-2 space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-3 py-1 bg-cyan-500 text-white rounded-lg text-[10px] font-black uppercase tracking-widest">Ongoing</span>
+                                <span class="px-3 py-1 bg-slate-800 text-slate-400 rounded-lg text-[10px] font-bold uppercase tracking-widest border border-slate-700">Sub Indo</span>
+                            </div>
+                            <h1 id="video-title" class="text-3xl md:text-4xl font-black tracking-tighter text-white capitalize leading-none">Loading...</h1>
+                        </div>
+
+                        <!-- Nav Buttons -->
+                        <div class="flex items-center gap-3">
+                            <a id="prev-btn" href="#" class="hidden group px-5 py-3 bg-slate-900 border border-slate-800 rounded-2xl hover:bg-slate-800 transition-all">
+                                <span class="material-icons text-slate-500 group-hover:text-cyan-500 transition-colors">skip_previous</span>
+                            </a>
+                            <a id="next-btn" href="#" class="hidden group px-5 py-3 bg-slate-900 border border-slate-800 rounded-2xl hover:bg-slate-800 transition-all">
+                                <span class="material-icons text-slate-500 group-hover:text-cyan-500 transition-colors">skip_next</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="space-y-6">
+                <div class="p-6 bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 rounded-3xl space-y-4">
+                    <h3 class="text-lg font-bold flex items-center gap-2 text-white uppercase tracking-tighter">
+                        <span class="material-icons text-cyan-500">tips_and_updates</span>
+                        Smart Tips
+                    </h3>
+                    <div class="space-y-4 text-sm text-slate-400 leading-relaxed">
+                        <p>Klik tombol roda gigi di player untuk mengganti resolusi video (360p - 720p).</p>
+                        <div class="p-4 bg-cyan-500/5 rounded-2xl border border-cyan-500/10">
+                            <p class="font-medium text-cyan-100 mb-1 leading-snug">Gunakan mode teater atau layar penuh untuk pengalaman terbaik.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const slug = urlParams.get('slug');
+
+        const titleEl = document.getElementById('video-title');
+        const loadingScreen = document.getElementById('loading');
+        const errorScreen = document.getElementById('error');
+        const backBtn = document.getElementById('back-to-detail');
+
+        async function init() {
+            if (!slug) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            try {
+                // Fetch basic info for nav
+                const watchRes = await fetch(`https://dramabos.asia/api/tensei/watch/${slug}`);
+                const watchData = await watchRes.json();
+                
+                if (watchData.data) {
+                    titleEl.innerText = watchData.data.title;
+                    if (watchData.data.animeSlug) {
+                        backBtn.href = `detail.html?slug=${watchData.data.animeSlug}`;
+                    }
+                    if (watchData.data.prev) {
+                        const prev = document.getElementById('prev-btn');
+                        prev.href = `watch.html?slug=${watchData.data.prev}`;
+                        prev.classList.remove('hidden');
+                    }
+                    if (watchData.data.next) {
+                        const next = document.getElementById('next-btn');
+                        next.href = `watch.html?slug=${watchData.data.next}`;
+                        next.classList.remove('hidden');
+                    }
+                }
+
+                // Fetch stream data
+                const streamRes = await fetch(`https://dramabos.asia/api/tensei/stream/${slug}`);
+                if (!streamRes.ok) throw new Error("Stream fetch failed");
+                const streamData = await streamRes.json();
+
+                if (!streamData.data || streamData.data.length === 0) {
+                    throw new Error("No video streams found");
+                }
+
+                setupPlayer(streamData.data);
+
+            } catch (err) {
+                console.error(err);
+                showError();
+            }
+        }
+
+        function setupPlayer(streams) {
+            const qualityList = streams.map(s => {
+                let type = 'mp4';
+                if (s.url.includes('.m3u8') || s.url.includes('type=m3u8')) type = 'm3u8';
+                
+                return {
+                    default: s.quality.includes('720p'),
+                    html: s.quality,
+                    url: s.url,
+                    type: type
+                };
+            });
+
+            // Set default if none
+            if (!qualityList.some(q => q.default)) qualityList[0].default = true;
+
+            const defaultQ = qualityList.find(q => q.default) || qualityList[0];
+
+            const art = new Artplayer({
+                container: '#artplayer',
+                url: defaultQ.url,
+                type: defaultQ.type,
+                title: titleEl.innerText,
+                poster: '', // Optional
+                theme: '#06b6d4',
+                volume: 0.8,
+                autoplay: true,
+                pip: true,
+                screenshot: true,
+                setting: true,
+                loop: false,
+                flip: true,
+                playbackRate: true,
+                aspectRatio: true,
+                fullscreen: true,
+                fullscreenWeb: true,
+                miniProgressBar: true,
+                mutex: true,
+                backdrop: true,
+                playsInline: true,
+                autoPlayback: true,
+                airplay: true,
+                customType: {
+                    m3u8: function(video, url) {
+                        if (Hls.isSupported()) {
+                            const hls = new Hls();
+                            hls.loadSource(url);
+                            hls.attachMedia(video);
+                        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                            video.src = url;
+                        }
+                    },
+                },
+                icons: {
+                    loading: '<img src="https://artplayer.org/assets/img/loading.svg">',
+                },
+                settings: [
+                    {
+                        html: 'Kualitas',
+                        width: 150,
+                        tooltip: defaultQ.html,
+                        selector: qualityList.map(q => ({
+                            default: q.default,
+                            html: q.html,
+                            url: q.url,
+                            type: q.type
+                        })),
+                        onSelect: function (item) {
+                            art.switch(item.url, item.type);
+                            return item.html;
+                        },
+                    },
+                ],
+            });
+
+            art.on('ready', () => {
+                loadingScreen.style.opacity = '0';
+                setTimeout(() => loadingScreen.classList.add('hidden'), 500);
+                art.notice.show(`SEDANG MEMUTAR: ${titleEl.innerText.toUpperCase()}`);
+            });
+
+            art.on('error', (err) => {
+                console.error(err);
+                setTimeout(() => {
+                    if (art.video.networkState === 3 || art.video.error) {
+                        showError();
+                    }
+                }, 3000);
+            });
+        }
+
+        function showError() {
+            loadingScreen.classList.add('hidden');
+            errorScreen.classList.remove('hidden');
+        }
+
+        init();
+    </script>
+</body>
+</html>

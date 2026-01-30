@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>[Drakorindo.app] 720p-surely-tomorrow-2025-ep1.mp4 | Download Anime</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+
+    <link rel="icon" href="https://nimegami.id/wp-content/uploads/2018/07/cropped-logo-3v2-32x32.png" sizes="32x32" />
+    <link rel="icon" href="https://nimegami.id/wp-content/uploads/2018/07/cropped-logo-3v2-192x192.png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="https://nimegami.id/wp-content/uploads/2018/07/cropped-logo-3v2-180x180.png" />
+    <meta name="msapplication-TileImage" content="https://nimegami.id/wp-content/uploads/2018/07/cropped-logo-3v2-270x270.png" />
+
+  <style>
+    :root{
+      --bg:#0f1220;--fg:#eaf0ff;--muted:#8ea0bd;--card:#151a2b;--border:#2a3350;
+      --pri:#5b8cff;--ok:#20c997;--err:#ff6b6b;--warn:#ffd166
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--fg);font-family: "Outfit", sans-serif; font-optical-sizing: auto; font-weight: 500; font-style: normal;}
+    .wrap{max-width:880px;margin:0 auto;padding:28px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px}
+    h1{margin:0 0 30px;font-size:22px;line-height:1.25}
+    .muted{color:var(--muted)}
+    .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+    .row div > div {margin-bottom: 10px;}
+    @media (max-width:720px){ .row{grid-template-columns:1fr} }
+    .btn{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:12px 16px;font-weight:600;cursor:pointer}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+    .btn-yellow {background: #CF8C2B;}
+    a{color:#a7beff;text-decoration:none}
+    a:hover{text-decoration:underline}
+    .alert{margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:#111731}
+    .ok{color:var(--ok)} .err{color:var(--err)}
+    .badge{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid var(--border);font-size:12px}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:30px; justify-content: space-between;}
+    .toolbar a {text-decoration: none;}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="toolbar">
+      <a class="btn btn-yellow" href="">Back to info page</a>
+      <a class="btn" href="https://nimegami.id/">nimegami.id</a>
+    </div>
+
+    <h1>[Drakorindo.app] 720p-surely-tomorrow-2025-ep1.mp4 <span class="badge">Secure Link</span></h1>
+    <p class="muted">Files are stored on the nimegami.id server which is guaranteed to be secure.</p>
+
+    
+    <div class="row">
+      <div>
+        <div><span class="muted">File name:</span> <span class="mono">[Drakorindo.app] 720p-surely-tomorrow-2025-ep1.mp4</span></div>
+        <div><span class="muted">Size:</span> <span class="mono">588 MB (616,501,662 bytes)</span></div>
+        <div><span class="muted">MIME:</span> <span class="mono">video/mp4</span></div>
+      </div>
+      <div>
+        <div><span class="muted">ID:</span> <span class="mono">t7pqfec7e6c34f</span></div>
+        <div><span class="muted">Uploaded at:</span> <span class="mono">2025-12-23 08:04:26</span></div>
+        <div><span class="muted">Server Location:</span> <span class="mono">Global</span></div>
+      </div>
+    </div>
+
+    <!-- Counter tampilan -->
+    <div style="margin-top:18px;">
+      <span class="muted">Total downloads:</span>
+      <span id="dlCounter" class="mono">2430</span>
+    </div>
+
+    <div style="margin-top:30px; margin-bottom: 30px;">
+      <button id="btn" class="btn btn-download">Create Link &amp; Download</button>
+      <div id="msg" class="alert muted" style="display:none"></div>
+    </div>
+
+    <div style="margin-top:16px" class="muted">
+      Tip: If the download doesn’t start automatically, a link will appear in the message above for manual click.
+    </div>
+  </div>
+</div>
+
+<script>
+const FILE_URL_API = "https:\/\/turu.berkasdrive.com\/?action=file-url&id=t7pqfec7e6c34f";
+const COUNT_API    = "https:\/\/turu.berkasdrive.com\/?action=count-download&id=t7pqfec7e6c34f";
+
+function isRajapcReferer(){
+  try{
+    const ref = document.referrer || '';
+    if(!ref) return false;
+    const u = new URL(ref);
+    return (u.hostname === 'nimegami.id' || u.hostname.endsWith('.nimegami.id'));
+  }catch(e){ return false; }
+}
+function handleBack(){
+  if (isRajapcReferer()) {
+    history.back();
+  } else {
+    location.href = 'https://nimegami.id/';
+  }
+}
+
+const elBtn     = document.getElementById('btn');
+const elMsg     = document.getElementById('msg');
+const elCounter = document.getElementById('dlCounter');
+
+function showMsg(html, cls){
+  elMsg.style.display = 'block';
+  elMsg.className = 'alert ' + (cls||'');
+  elMsg.innerHTML = html;
+}
+function clearMsg(){ elMsg.style.display='none'; elMsg.textContent=''; }
+
+async function getJSON(url){
+  const r = await fetch(url, { method:'GET', credentials:'omit' });
+  const t = await r.text();
+  try { return JSON.parse(t); }
+  catch(e){ throw new Error('Bad JSON: '+ t.replace(/<[^>]*>/g,'').slice(0,400)); }
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[m])); }
+
+elBtn.addEventListener('click', async ()=>{
+  elBtn.disabled = true;
+  clearMsg();
+  showMsg('Preparing secure download link…', 'muted');
+
+  try{
+    // 1) Hitung download (+3) dan ambil count_display
+    const c = await getJSON(COUNT_API);
+    if (!c.ok) {
+      throw new Error(c.error || 'Failed to update download counter');
+    }
+    if (elCounter) {
+      const disp = (typeof c.count_display !== 'undefined')
+        ? c.count_display
+        : (typeof c.count_raw !== 'undefined' ? c.count_raw : '10');
+      elCounter.textContent = disp;
+    }
+
+    // 2) Ambil URL download
+    const j = await getJSON(FILE_URL_API);
+    if (!j.ok || !j.url) throw new Error(j.error || 'Could not generate URL');
+
+    showMsg(
+      'Link ready. If it does not start automatically, click <a href="'+esc(j.url)+'">here</a>.',
+      ''
+    );
+    // Auto redirect ke file
+    location.href = j.url;
+
+  }catch(e){
+    showMsg('Failed: ' + esc(e.message||e), 'err');
+    elBtn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

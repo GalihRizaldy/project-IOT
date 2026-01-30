@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <title>Search - AnimeID</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #020617; /* slate-950 */
+        }
+
+        .anime-card:hover .play-btn {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #020617;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="border-b border-slate-800/50 bg-slate-950/80 backdrop-blur-xl sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex items-center justify-between gap-4">
+            <a href="index.html" class="flex items-center gap-2 group">
+                <div class="w-10 h-10 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-cyan-500/20 group-hover:rotate-6 transition-transform">
+                    <span class="material-icons text-white">play_arrow</span>
+                </div>
+                <span class="text-2xl font-extrabold tracking-tight text-white">Anime<span class="text-cyan-500">ID</span></span>
+            </a>
+
+            <form action="search.html" method="GET" class="flex flex-1 max-w-lg relative">
+                <input type="text" name="q" id="search-input" placeholder="Cari anime..." 
+                       class="w-full bg-slate-900/50 border border-slate-800 text-sm rounded-2xl py-3 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50 transition-all placeholder:text-slate-500 text-white">
+                <span class="material-icons absolute left-4 top-3 text-slate-500 text-lg">search</span>
+            </form>
+
+            <a href="index.html" class="hidden md:flex items-center gap-1 text-slate-400 hover:text-white transition-colors text-sm font-medium">
+                <span class="material-icons text-lg">home</span> HOME
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-10 flex-grow">
+        
+        <header class="mb-10">
+            <h2 id="search-query" class="text-xl font-black text-white uppercase tracking-widest flex items-center gap-3">
+                <span class="w-8 h-1 bg-cyan-500 rounded-full"></span>
+                Hasil Pencarian
+            </h2>
+            <p id="result-meta" class="text-slate-500 text-sm font-medium mt-1">Mencari hasil terbaik untuk Anda...</p>
+        </header>
+
+        <div id="grid-content" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
+            <!-- Loader -->
+            <div class="col-span-full h-40 flex flex-col items-center justify-center space-y-4">
+                <div class="w-12 h-12 border-4 border-cyan-500/10 border-t-cyan-500 rounded-full animate-spin"></div>
+                <p class="text-slate-500 text-xs font-bold uppercase tracking-widest">Searching...</p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-20 py-12 border-t border-slate-900 bg-slate-950/50 text-center">
+        <span class="text-xl font-black tracking-tight text-white mb-4 block">AnimeID</span>
+        <p class="text-[10px] text-slate-600 font-black uppercase tracking-[0.2em]">&copy; 2025 AnimeID - All rights reserved</p>
+    </footer>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const query = urlParams.get('q');
+        const grid = document.getElementById('grid-content');
+        const queryEl = document.getElementById('search-query');
+        const metaEl = document.getElementById('result-meta');
+        const searchInput = document.getElementById('search-input');
+
+        if (query) {
+            searchInput.value = query;
+            queryEl.innerHTML = `<span class="w-8 h-1 bg-cyan-500 rounded-full"></span> Hasil: "${query}"`;
+            fetchResults(query);
+        } else {
+            grid.innerHTML = `<div class="col-span-full text-center py-20 text-slate-500 font-bold uppercase tracking-widest">Masukkan kata kunci pencarian</div>`;
+        }
+
+        async function fetchResults(q) {
+            try {
+                const res = await fetch(`https://dramabos.asia/api/tensei/search?q=${encodeURIComponent(q)}`);
+                if (!res.ok) throw new Error("Search failed");
+                const json = await res.json();
+                
+                grid.innerHTML = '';
+                
+                if (json.data && Array.isArray(json.data) && json.data.length > 0) {
+                    metaEl.innerText = `Menampilkan ${json.data.length} hasil pencarian.`;
+                    renderItems(json.data);
+                } else {
+                    metaEl.innerText = 'Tidak ada hasil yang ditemukan.';
+                    grid.innerHTML = `<div class="col-span-full text-center py-20 text-slate-500 font-bold uppercase tracking-widest">Tidak dapat menemukan "${q}"</div>`;
+                }
+            } catch (err) {
+                console.error(err);
+                grid.innerHTML = `<div class="col-span-full text-center text-rose-500 py-10 font-bold">Gagal memuat hasil pencarian.</div>`;
+            }
+        }
+
+        function renderItems(items) {
+            items.forEach(item => {
+                const card = document.createElement('a');
+                // Search results usually point to SERIES DETAIL page
+                card.href = `detail.html?slug=${item.slug}`;
+                card.className = "anime-card group relative block aspect-[2/3] bg-slate-900 rounded-3xl overflow-hidden shadow-2xl transition-all duration-500 hover:-translate-y-2 hover:shadow-cyan-500/10 border border-slate-800/50";
+                
+                const img = item.img || 'https://via.placeholder.com/200x300?text=No+Poster';
+                
+                card.innerHTML = `
+                    <img src="${img}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
+                    
+                    <div class="absolute top-3 right-3">
+                        <div class="bg-cyan-600 px-2 py-1 rounded-xl shadow-lg shadow-cyan-600/20 border border-cyan-400/20">
+                            <span class="text-[9px] font-black text-white uppercase tracking-widest">${item.type || 'ANIME'}</span>
+                        </div>
+                    </div>
+
+                    <div class="play-btn absolute inset-0 flex items-center justify-center opacity-0 scale-75 transition-all duration-500">
+                        <div class="w-14 h-14 bg-cyan-500 rounded-full flex items-center justify-center shadow-2xl shadow-cyan-500/50 ring-4 ring-white/10">
+                            <span class="material-icons text-white text-3xl">play_arrow</span>
+                        </div>
+                    </div>
+
+                    <div class="absolute bottom-0 left-0 right-0 p-4">
+                        <h4 class="text-white font-bold text-sm line-clamp-2 leading-tight group-hover:text-cyan-500 transition-colors uppercase tracking-tight">${item.title}</h4>
+                        <p class="text-[10px] text-slate-500 font-bold mt-2 uppercase tracking-[0.1em]">${item.status || ''}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>

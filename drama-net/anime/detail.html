@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <title>Detail - AnimeID</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #020617; /* slate-950 */
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #020617;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+
+        .hero-gradient {
+            background: linear-gradient(to bottom, rgba(2, 6, 23, 0.4), rgba(2, 6, 23, 1));
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="border-b border-slate-800/50 bg-slate-950/80 backdrop-blur-xl sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex items-center justify-between gap-4">
+            <a href="index.html" class="flex items-center gap-2 group">
+                <div class="w-10 h-10 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-cyan-500/20 group-hover:rotate-6 transition-transform">
+                    <span class="material-icons text-white">play_arrow</span>
+                </div>
+                <span class="text-2xl font-extrabold tracking-tight text-white">Anime<span class="text-cyan-500">ID</span></span>
+            </a>
+            <div class="flex items-center gap-6">
+                <a href="index.html" class="text-slate-400 hover:text-white transition-colors text-sm font-medium">Home</a>
+                <a href="javascript:history.back()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-full transition-all text-xs font-bold border border-slate-700 flex items-center gap-1">
+                    <span class="material-icons text-sm">arrow_back</span> KEMBALI
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow">
+        
+        <!-- Loading State -->
+        <div id="loading" class="flex flex-col items-center justify-center py-40 space-y-4">
+            <div class="w-12 h-12 border-4 border-cyan-500/10 border-t-cyan-500 rounded-full animate-spin"></div>
+            <p class="text-slate-500 text-xs font-bold uppercase tracking-widest">Memuat Detail...</p>
+        </div>
+
+        <div id="content" class="hidden">
+            <!-- Hero Section -->
+            <div class="relative w-full h-[300px] md:h-[500px]">
+                <img id="hero-bg" src="" class="w-full h-full object-cover">
+                <div class="absolute inset-0 hero-gradient"></div>
+            </div>
+
+            <div class="container mx-auto px-4 -mt-32 md:-mt-60 relative z-10">
+                <div class="flex flex-col md:flex-row gap-8 items-start">
+                    <!-- Poster -->
+                    <div class="w-full md:w-72 flex-shrink-0 group">
+                        <div class="aspect-[2/3] bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-800 shadow-cyan-500/5 group-hover:-translate-y-2 transition-transform duration-500">
+                            <img id="poster" src="" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+
+                    <!-- Info -->
+                    <div class="flex-grow pt-4">
+                        <div id="genres" class="flex flex-wrap gap-2 mb-4"></div>
+                        <h1 id="title" class="text-4xl md:text-6xl font-black text-white mb-6 tracking-tighter leading-none capitalize"></h1>
+                        
+                        <div class="flex flex-wrap items-center gap-6 mb-8 text-sm font-bold uppercase tracking-widest text-slate-400">
+                            <div class="flex items-center gap-2">
+                                <span class="material-icons text-yellow-500 text-lg">star</span>
+                                <span id="score" class="text-white"></span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="material-icons text-cyan-500 text-lg">calendar_today</span>
+                                <span id="year"></span>
+                            </div>
+                            <div class="flex items-center gap-2 text-cyan-500">
+                                <span class="material-icons text-lg">info</span>
+                                <span id="status"></span>
+                            </div>
+                        </div>
+
+                        <div class="max-w-2xl">
+                            <h3 class="text-xs font-black text-slate-600 uppercase tracking-[0.2em] mb-3">Sinopsis</h3>
+                            <p id="synopsis" class="text-slate-400 text-sm md:text-base leading-relaxed line-clamp-6 hover:line-clamp-none transition-all"></p>
+                        </div>
+                        
+                        <div class="mt-8 flex flex-wrap gap-4">
+                            <div class="bg-slate-900/50 border border-slate-800 px-4 py-2 rounded-xl">
+                                <span class="text-[10px] text-slate-500 block uppercase font-black tracking-widest">Studio</span>
+                                <span id="studio" class="text-sm font-bold text-white">-</span>
+                            </div>
+                            <div class="bg-slate-900/50 border border-slate-800 px-4 py-2 rounded-xl">
+                                <span class="text-[10px] text-slate-500 block uppercase font-black tracking-widest">Type</span>
+                                <span id="type" class="text-sm font-bold text-white">-</span>
+                            </div>
+                            <div class="bg-slate-900/50 border border-slate-800 px-4 py-2 rounded-xl">
+                                <span class="text-[10px] text-slate-500 block uppercase font-black tracking-widest">Duration</span>
+                                <span id="duration" class="text-sm font-bold text-white">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Episodes -->
+                <div class="mt-20">
+                    <div class="flex items-center justify-between mb-8">
+                        <h3 class="text-xl font-black text-white uppercase tracking-widest flex items-center gap-3">
+                            <span class="w-8 h-1 bg-cyan-500 rounded-full"></span>
+                            Daftar Episode
+                        </h3>
+                        <span id="ep-count" class="text-xs font-bold text-slate-500 bg-slate-900 px-3 py-1 rounded-full border border-slate-800"></span>
+                    </div>
+                    
+                    <div id="episode-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4 pb-20">
+                        <!-- Episodes will be injected here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-20 py-12 border-t border-slate-900 bg-slate-950/50 text-center">
+        <span class="text-xl font-black tracking-tight text-white mb-4 block">AnimeID</span>
+        <p class="text-[10px] text-slate-600 font-black uppercase tracking-[0.2em]">&copy; 2025 AnimeID - All rights reserved</p>
+    </footer>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const slug = urlParams.get('slug');
+
+        async function fetchDetail() {
+            if(!slug) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            try {
+                const res = await fetch(`https://dramabos.asia/api/tensei/detail/${slug}`);
+                if (!res.ok) throw new Error("Fetch failed");
+                const json = await res.json();
+                
+                if (json.data) {
+                    renderData(json.data);
+                } else {
+                    throw new Error("Data empty");
+                }
+            } catch (e) {
+                console.error(e);
+                document.getElementById('loading').innerHTML = `
+                    <div class="text-center">
+                        <span class="material-icons text-5xl text-rose-500 mb-4">error_outline</span>
+                        <p class="text-slate-400 font-bold uppercase tracking-widest">Gagal memuat detail anime</p>
+                        <button onclick="location.reload()" class="mt-4 text-cyan-500 text-sm font-bold underline">Coba lagi</button>
+                    </div>
+                `;
+            }
+        }
+
+        function renderData(data) {
+            document.title = `${data.title} - AnimeID`;
+            document.getElementById('poster').src = data.img || 'https://via.placeholder.com/300x450?text=No+Poster';
+            document.getElementById('hero-bg').src = data.img || '';
+            document.getElementById('title').innerText = data.title;
+            document.getElementById('synopsis').innerText = data.synopsis || 'Sinopsis tidak tersedia.';
+            
+            document.getElementById('score').innerText = data.rating ? data.rating.replace('Rating ', '') : 'N/A';
+            document.getElementById('status').innerText = data.status || '-';
+            document.getElementById('year').innerText = data.released || '-';
+            
+            document.getElementById('studio').innerText = data.studio || '-';
+            document.getElementById('type').innerText = data.type || '-';
+            document.getElementById('duration').innerText = data.duration || '-';
+
+            // Genres
+            const genreContainer = document.getElementById('genres');
+            if(data.genres) {
+                data.genres.forEach(g => {
+                    const el = document.createElement('span');
+                    el.className = "bg-slate-900/80 text-cyan-400 px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border border-cyan-500/20";
+                    el.innerText = g;
+                    genreContainer.appendChild(el);
+                });
+            }
+
+            // Episodes
+            const epGrid = document.getElementById('episode-grid');
+            if(data.episodes && data.episodes.length > 0) {
+                document.getElementById('ep-count').innerText = `${data.episodes.length} EPISODES`;
+                data.episodes.forEach(ep => {
+                    const btn = document.createElement('a');
+                    btn.href = `watch.html?slug=${ep.slug}`;
+                    btn.className = "group relative bg-slate-900/50 hover:bg-cyan-600 border border-slate-800 hover:border-cyan-500 py-6 rounded-2xl text-center transition-all shadow-xl shadow-black/50 overflow-hidden";
+                    btn.innerHTML = `
+                        <div class="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <span class="block text-[10px] text-slate-500 font-black uppercase tracking-widest group-hover:text-cyan-100 italic transition-colors">Episode</span>
+                        <span class="text-2xl font-black text-white group-hover:scale-110 transition-transform block">${ep.ep}</span>
+                    `;
+                    epGrid.appendChild(btn);
+                });
+            } else {
+                epGrid.innerHTML = `<div class="col-span-full py-10 text-center text-slate-600 font-bold uppercase tracking-widest border border-dashed border-slate-800 rounded-3xl">Belum ada episode tersedia</div>`;
+            }
+
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('content').classList.remove('hidden');
+        }
+
+        fetchDetail();
+    </script>
+</body>
+</html>

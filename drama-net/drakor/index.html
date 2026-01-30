@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <title>DrakorID - Home</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #020617; /* slate-950 */
+        }
+
+        .drama-card:hover .play-btn {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #020617;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="border-b border-slate-800/50 bg-slate-950/80 backdrop-blur-xl sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex items-center justify-between gap-4">
+            <a href="index.html" class="flex items-center gap-2 group">
+                <div class="w-10 h-10 bg-gradient-to-br from-pink-500 to-violet-600 rounded-xl flex items-center justify-center shadow-lg shadow-pink-500/20 group-hover:rotate-6 transition-transform">
+                    <span class="material-icons text-white">play_arrow</span>
+                </div>
+                <span class="text-2xl font-extrabold tracking-tight text-white">Drakor<span class="text-pink-500">ID</span></span>
+            </a>
+
+            <form action="search.html" method="GET" class="hidden md:flex flex-1 max-w-lg relative">
+                <input type="text" name="q" placeholder="Cari drama, genre, atau aktor..." 
+                       class="w-full bg-slate-900/50 border border-slate-800 text-sm rounded-2xl py-3 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-pink-500/50 focus:border-pink-500/50 transition-all placeholder:text-slate-500">
+                <span class="material-icons absolute left-4 top-3 text-slate-500 text-lg">search</span>
+            </form>
+
+            <div class="flex items-center gap-4">
+                <a href="search.html" class="md:hidden p-2 text-slate-400 hover:text-white transition-colors">
+                    <span class="material-icons">search</span>
+                </a>
+                <button class="hidden md:flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-full transition-all text-xs font-bold border border-slate-700">
+                    SIGN IN
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-10 flex-grow">
+        
+        <header class="mb-10">
+            <h2 class="text-xl font-black text-white uppercase tracking-widest flex items-center gap-3">
+                <span class="w-8 h-1 bg-pink-500 rounded-full"></span>
+                Update Terbaru
+            </h2>
+            <p class="text-slate-500 text-sm font-medium mt-1">Nonton drama korea sub indo gratis setiap hari.</p>
+        </header>
+
+        <div id="grid-content" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
+            <!-- Loading Skeleton -->
+            <div class="col-span-full h-40 flex flex-col items-center justify-center space-y-4">
+                <div class="w-12 h-12 border-4 border-pink-500/10 border-t-pink-500 rounded-full animate-spin"></div>
+                <p class="text-slate-500 text-xs font-bold uppercase tracking-widest">Memuat Drama...</p>
+            </div>
+        </div>
+
+        <!-- Load More -->
+        <div class="mt-16 text-center">
+            <button id="load-more-btn" onclick="loadMore()" class="hidden px-10 py-4 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl font-bold transition-all border border-slate-800 shadow-xl shadow-black/50 group">
+                <span class="flex items-center gap-2">
+                    LIHAT LEBIH BANYAK
+                    <span class="material-icons text-sm group-hover:translate-y-1 transition-transform">expand_more</span>
+                </span>
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-20 py-12 border-t border-slate-900 bg-slate-950/50">
+        <div class="container mx-auto px-4 text-center">
+            <div class="flex items-center justify-center gap-2 mb-6">
+                <div class="w-8 h-8 bg-pink-500 rounded-lg flex items-center justify-center">
+                    <span class="material-icons text-white text-sm">play_arrow</span>
+                </div>
+                <span class="text-xl font-black tracking-tight text-white">DrakorID</span>
+            </div>
+            <p class="text-slate-500 text-sm max-w-md mx-auto leading-relaxed mb-8">
+                Nikmati streaming drama korea berkualitas HD subtitle Indonesia secara gratis. 
+                Kami terus memperbarui koleksi kami setiap hari.
+            </p>
+            <div class="pt-8 border-t border-slate-900/50 flex flex-col md:flex-row items-center justify-between gap-4 text-[10px] text-slate-600 font-black uppercase tracking-[0.2em]">
+                <p>&copy; 2025 DrakorID - All rights reserved</p>
+                <div class="flex gap-8">
+                    <a href="#" class="hover:text-pink-500 transition-colors">DMCA</a>
+                    <a href="#" class="hover:text-pink-500 transition-colors">Privacy</a>
+                    <a href="#" class="hover:text-pink-500 transition-colors">Terms</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let page = 1;
+        let isLoading = false;
+        const grid = document.getElementById('grid-content');
+        const loadMoreBtn = document.getElementById('load-more-btn');
+
+        async function fetchData(pageNum) {
+            if (isLoading) return;
+            isLoading = true;
+            
+            try {
+                const res = await fetch(`https://dramabos.asia/api/dramaid/home?page=${pageNum}`);
+                if (!res.ok) throw new Error("Gagal mengambil data");
+                const json = await res.json();
+                
+                if (pageNum === 1) grid.innerHTML = '';
+                
+                if (json.data && Array.isArray(json.data)) {
+                    renderItems(json.data);
+                    
+                    if (json.has_next || json.data.length > 0) {
+                        loadMoreBtn.classList.remove('hidden');
+                    } else {
+                        loadMoreBtn.classList.add('hidden');
+                    }
+                }
+            } catch (err) {
+                console.error(err);
+                if (pageNum === 1) {
+                    grid.innerHTML = `<div class="col-span-full text-center text-rose-500 py-10 font-bold">Gagal memuat konten. Periksa koneksi internet Anda.</div>`;
+                }
+            } finally {
+                isLoading = false;
+            }
+        }
+
+        function renderItems(items) {
+            items.forEach(item => {
+                const card = document.createElement('a');
+                card.href = `detail.html?slug=${item.slug}`;
+                card.className = "drama-card group relative block aspect-[2/3] bg-slate-900 rounded-3xl overflow-hidden shadow-2xl transition-all duration-500 hover:-translate-y-2 hover:shadow-pink-500/10 border border-slate-800/50";
+                
+                const img = item.img || 'https://via.placeholder.com/200x300?text=No+Poster';
+                
+                card.innerHTML = `
+                    <img src="${img}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" loading="lazy">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
+                    
+                    <div class="absolute top-3 right-3 flex flex-col gap-2">
+                        ${item.score ? `
+                            <div class="bg-black/60 backdrop-blur-md px-2 py-1 rounded-xl flex items-center gap-1 border border-white/10">
+                                <span class="material-icons text-yellow-500 text-[14px]">star</span>
+                                <span class="text-[10px] font-black text-white">${item.score}</span>
+                            </div>
+                        ` : ''}
+                        <div class="bg-pink-600 px-2 py-1 rounded-xl shadow-lg shadow-pink-600/20 border border-pink-400/20">
+                            <span class="text-[9px] font-black text-white uppercase tracking-widest">${item.episode || 'NEW'}</span>
+                        </div>
+                    </div>
+
+                    <div class="play-btn absolute inset-0 flex items-center justify-center opacity-0 scale-75 transition-all duration-500">
+                        <div class="w-14 h-14 bg-pink-500 rounded-full flex items-center justify-center shadow-2xl shadow-pink-500/50 ring-4 ring-white/10">
+                            <span class="material-icons text-white text-3xl">play_arrow</span>
+                        </div>
+                    </div>
+
+                    <div class="absolute bottom-0 left-0 right-0 p-4">
+                        <h4 class="text-white font-bold text-sm line-clamp-2 leading-tight group-hover:text-pink-500 transition-colors uppercase tracking-tight">${item.title}</h4>
+                        <p class="text-[10px] text-slate-500 font-bold mt-2 uppercase tracking-[0.1em]">${item.date || 'LATEST UPDATE'}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function loadMore() {
+            page++;
+            fetchData(page);
+        }
+
+        // Init
+        fetchData(page);
+
+    </script>
+</body>
+</html>

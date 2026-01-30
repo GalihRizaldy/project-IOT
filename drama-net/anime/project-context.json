@@ -1,0 +1,66 @@
+{
+  "project_name": "AnimeID",
+  "technical_stack": {
+    "core": "HTML5, Tailwind CSS (via CDN)",
+    "typography": "Google Fonts (Outfit)",
+    "video_player": "ArtPlayer.js",
+    "video_engine": "HLS.js (for .m3u8 compatibility)"
+  },
+  "api_endpoints": {
+    "base_url": "https://dramabos.asia/api/tensei/",
+    "endpoints": {
+      "home": "/home?page={page}",
+      "search": "/search?q={query}",
+      "genres": "/genres",
+      "ongoing": "/ongoing",
+      "detail": "/detail/{slug}",
+      "watch": "/watch/{slug}",
+      "stream": "/stream/{slug}"
+    }
+  },
+  "critical_configurations": {
+    "anti_blocking": {
+      "meta_tag": "<meta name=\"referrer\" content=\"no-referrer\">",
+      "reason": "Mencegah error 403 Forbidden atau pemblokiran dari server video anime."
+    },
+    "video_playback_logic": {
+      "note": "Berbeda dengan drakor, anime menggunakan endpoint /stream/{slug} yang mengembalikan list URL video langsung.",
+      "implementation_steps": [
+        "1. Fetch data dari endpoint /stream/{slug}.",
+        "2. Transformasi array data menjadi object quality ArtPlayer.",
+        "3. Pastikan deteksi type (m3u8 vs mp4) dilakukan berdasarkan isi URL.",
+        "4. Gunakan ArtPlayer.switch() untuk perpindahan kualitas yang mulus."
+      ]
+    },
+    "player_defaults": {
+      "theme": "#06b6d4 (Cyan-500)",
+      "volume": 0.8,
+      "autoplay": true
+    }
+  },
+  "ui_design_system": {
+    "theme_mode": "Premium Dark Mode",
+    "colors": {
+      "background": "slate-950 (#020617)",
+      "cards": "slate-900",
+      "borders": "slate-800/50",
+      "accent": "cyan-500 (#06b6d4)",
+      "text_primary": "slate-100",
+      "text_secondary": "slate-500"
+    },
+    "typography": {
+      "font_family": "'Outfit', sans-serif"
+    },
+    "components": {
+      "navigation": "Sticky backdrop-blur-xl blurred navbar with Cyan theme",
+      "cards": "Vertical cards for anime list, Wide horizontal cards for ongoing section",
+      "buttons": "Rounded-2xl with shadow-cyan-600/20 for primary actions"
+    }
+  },
+  "development_principles": [
+    "Maintain 'no-referrer' on all pages.",
+    "Use Cyan-500 for all highlights, icons, and player theme.",
+    "Provide clear loading skeletons for anime grids.",
+    "Ensure smooth navigation between ongoing, genre, and watch pages."
+  ]
+}
